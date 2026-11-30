@@ -75,40 +75,6 @@ jobs:
             dist/LLMUsageTray-${{ needs.version.outputs.version }}-windows-x64.zip
           if-no-files-found: error
 
-  macos:
-    name: macOS Release Build
-    runs-on: macos-latest
-    needs: version
-    if: ${{ needs.version.outputs.version != '' }}
-
-    steps:
-      - name: Checkout bumped tag
-        uses: actions/checkout@v4
-        with:
-          ref: v${{ needs.version.outputs.version }}
-
-      - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build
-        run: cmake --build build --config Release --target LLMUsageTray
-
-      - name: Package
-        run: |
-          mkdir -p dist
-          cp build/LLMUsageTray.app/Contents/MacOS/LLMUsageTray "dist/LLMUsageTray-${{ needs.version.outputs.version }}-macos"
-          cp -R build/LLMUsageTray.app dist/LLMUsageTray.app
-          tar -czf "dist/LLMUsageTray-${{ needs.version.outputs.version }}-macos.tar.gz" -C dist LLMUsageTray.app
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: LLMUsageTray-${{ needs.version.outputs.version }}-macos
-          path: |
-            dist/LLMUsageTray-${{ needs.version.outputs.version }}-macos
-            dist/LLMUsageTray-${{ needs.version.outputs.version }}-macos.tar.gz
-          if-no-files-found: error
-
   linux:
     name: Linux Release Build
     runs-on: ubuntu-latest
@@ -169,7 +135,6 @@ jobs:
     needs:
       - version
       - windows
-      - macos
       - linux
     if: ${{ needs.version.outputs.version != '' }}
 
@@ -186,7 +151,6 @@ jobs:
         run: |
           mkdir -p release-metadata
           windows_sha=$(sha256sum "dist/LLMUsageTray-${VERSION}-windows-x64.exe" | awk '{print $1}')
-          macos_sha=$(sha256sum "dist/LLMUsageTray-${VERSION}-macos" | awk '{print $1}')
           linux_sha=$(sha256sum "dist/LLMUsageTray-${VERSION}-linux-x64" | awk '{print $1}')
           cat > release-metadata/latest.json <<EOF
           {
@@ -196,9 +160,6 @@ jobs:
             "windows_x64_url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/LLMUsageTray-${VERSION}-windows-x64.exe",
             "windows_x64_sha256": "${windows_sha}",
             "windows_x64_archive_url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/LLMUsageTray-${VERSION}-windows-x64.zip",
-            "macos_url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/LLMUsageTray-${VERSION}-macos",
-            "macos_sha256": "${macos_sha}",
-            "macos_archive_url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/LLMUsageTray-${VERSION}-macos.tar.gz",
             "linux_x64_url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/LLMUsageTray-${VERSION}-linux-x64",
             "linux_x64_sha256": "${linux_sha}",
             "linux_x64_archive_url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/LLMUsageTray-${VERSION}-linux-x64.tar.gz"
@@ -213,12 +174,10 @@ jobs:
           gh release create "v${VERSION}" \
             "dist/LLMUsageTray-${VERSION}-windows-x64.exe" \
             "dist/LLMUsageTray-${VERSION}-windows-x64.zip" \
-            "dist/LLMUsageTray-${VERSION}-macos" \
-            "dist/LLMUsageTray-${VERSION}-macos.tar.gz" \
             "dist/LLMUsageTray-${VERSION}-linux-x64" \
             "dist/LLMUsageTray-${VERSION}-linux-x64.tar.gz" \
             release-metadata/latest.json \
             --repo "${GITHUB_REPOSITORY}" \
             --verify-tag \
             --title "LLM Usage Tray v${VERSION}" \
-            --notes "Automated build for Windows, macOS, and Linux."
+            --notes "Automated build for Windows and Linux."
