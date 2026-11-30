@@ -1263,7 +1263,7 @@ void show_panel() {
     g_ui.anchor_bottom = static_cast<int>(my) - static_cast<int>(std::round(12 * g_ui.panel_scale));
     int window_x = static_cast<int>(mx) - panel_width_px() + static_cast<int>(std::round(20 * g_ui.panel_scale));
     int window_y = g_ui.anchor_bottom - panel_height_px();
-    if (!g_ui.always_on_top) {
+    {
         SDL_Rect usable{};
         if (usable_bounds_for_point(static_cast<int>(std::round(mx)), static_cast<int>(std::round(my)), &usable)) clamp_window_to_usable(usable, panel_width_px(), panel_height_px(), &window_x, &window_y);
     }
@@ -4422,6 +4422,8 @@ void handle_mouse_motion() {
     if (!g_ui.dragging) return;
     int nx = static_cast<int>(gx) - g_ui.drag_offset_x;
     int ny = static_cast<int>(gy) - g_ui.drag_offset_y;
+    SDL_Rect usable{};
+    if (usable_bounds_for_point(static_cast<int>(std::round(gx)), static_cast<int>(std::round(gy)), &usable)) clamp_window_to_usable(usable, panel_width_px(), panel_height_px(), &nx, &ny);
     SDL_SetWindowPosition(g_ui.window, nx, ny);
     SDL_SyncWindow(g_ui.window);
     g_ui.anchor_bottom = ny + panel_height_px();
