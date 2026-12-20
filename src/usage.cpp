@@ -702,7 +702,7 @@ UsageInfo fetch_usage_with_auth_provider(const std::string& provider) {
         std::size_t spos = res.body.find("\"seven_day\"");
         std::string five = fpos == std::string::npos ? res.body : res.body.substr(fpos, spos == std::string::npos ? std::string::npos : spos - fpos);
         std::string seven = spos == std::string::npos ? res.body : res.body.substr(spos);
-        info.primary.available = fpos != std::string::npos;
+        info.primary.available = fpos != std::string::npos && five.find('{') != std::string::npos;
         info.primary.used_percent = json_number(five, "utilization").value_or(0);
         if (auto n = json_number(five, "resets_at"); n && *n > 0) info.primary.reset_at = normalize_epoch_seconds(static_cast<long long>(*n));
         else info.primary.reset_at = parse_iso_or_epoch_reset(json_string(five, "resets_at").value_or(""));

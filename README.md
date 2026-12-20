@@ -1,5 +1,3 @@
-# Cross-provider quota monitor
-
 Small C++/SDL tray app for watching LLM quota windows without opening each
 provider's settings page.
 

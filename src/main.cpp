@@ -1534,6 +1534,13 @@ void refresh_usage_async_for(int provider_index, bool force = false) {
             state.primary_reset = info.primary.reset_at;
             state.secondary_reset = info.secondary.reset_at;
             state.tertiary_reset = info.tertiary.reset_at;
+            if (!state.primary_available && state.secondary_available) {
+                state.primary_available = true;
+                state.secondary_available = false;
+                state.primary_row = state.secondary_row;
+                state.primary_used = state.secondary_used;
+                state.primary_reset = state.secondary_reset;
+            }
             state.status = "Updated";
             state.last_refresh_ms = now_ms();
             state.busy = false;
@@ -1848,7 +1855,7 @@ std::string warm_schedule_label(const ProviderState& state) {
 
 bool warm_eligible(int index, const ProviderState& state) {
     int kind = kind_of(index);
-    return state.primary_available && (kind == 1 || state.primary_row == "5 hour") && ((kind >= 0 && kind <= 3) || kind == 5);
+    return state.primary_available && ((kind == 1 && state.primary_row == primary_row_label(index)) || state.primary_row == "5 hour") && ((kind >= 0 && kind <= 3) || kind == 5);
 }
 
 void set_warm_at(int index, long long at_ms) {
